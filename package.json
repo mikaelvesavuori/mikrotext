@@ -64,7 +64,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
     "@types/node": "25",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
     "esbuild": "^0.28.2",
     "html-minifier-terser": "7",
