@@ -62,7 +62,7 @@
     "docs:install": "npm --prefix docs ci"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.15",
+    "@biomejs/biome": "2.6.11",
     "@types/node": "25",
     "@vitest/coverage-v8": "^4.1.12",
     "concurrently": "^10.1.0",
