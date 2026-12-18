@@ -43,11 +43,13 @@ export function assertPublicSigningKey(value: PublicSigningKey | undefined): Pub
   };
 }
 
+// A P-256 coordinate is exactly 32 bytes, i.e. 43 base64url characters (unpadded).
+const P256_COORDINATE_LENGTH = 43;
+
 function isP256Coordinate(value: unknown) {
   return (
     typeof value === "string" &&
-    value.length >= 32 &&
-    value.length <= 64 &&
+    value.length === P256_COORDINATE_LENGTH &&
     BASE64URL_PATTERN.test(value)
   );
 }

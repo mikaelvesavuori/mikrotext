@@ -1,3 +1,5 @@
+import { CONFIG } from "./config.mjs";
+
 const ROOMS_KEY = "mikrotext.rooms.v1";
 const THEME_KEY = "mikrotext.theme";
 
@@ -33,13 +35,27 @@ export function saveStoredRooms(rooms) {
     participants: room.participants || []
   }));
 
-  sessionStorage.setItem(ROOMS_KEY, JSON.stringify(serializable));
+  try {
+    sessionStorage.setItem(ROOMS_KEY, JSON.stringify(serializable));
+  } catch (error) {
+    // Quota exceeded or storage unavailable (e.g. private browsing): keep the in-memory
+    // room alive and skip persistence rather than surfacing a bogus message failure.
+    if (CONFIG.debugMode) console.error("Failed to persist rooms:", error);
+  }
 }
 
 export function getStoredTheme() {
-  return localStorage.getItem(THEME_KEY);
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
 }
 
 export function setStoredTheme(theme) {
-  localStorage.setItem(THEME_KEY, theme);
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage unavailable; theme simply won't persist.
+  }
 }

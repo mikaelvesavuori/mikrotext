@@ -18,11 +18,14 @@ export function startServer(options: StartServerOptions = {}) {
     return {
       ...response,
       headers: {
+        ...response.headers,
         "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
         "Referrer-Policy": "no-referrer",
-        ...response.headers,
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
       },
     };
   });
@@ -64,10 +67,13 @@ export function startServer(options: StartServerOptions = {}) {
 
 function getBearerToken(c: Context) {
   const authorization = c.headers.authorization || "";
-  if (Array.isArray(authorization)) return "";
-  if (!authorization.startsWith("Bearer ")) return "";
+  if (Array.isArray(authorization) || !authorization.startsWith("Bearer "))
+    throw new MikroTextError("Missing bearer token", 401, "UNAUTHORIZED");
 
-  return authorization.slice("Bearer ".length).trim();
+  const token = authorization.slice("Bearer ".length).trim();
+  if (!token) throw new MikroTextError("Missing bearer token", 401, "UNAUTHORIZED");
+
+  return token;
 }
 
 function toResponse(c: Context, action: () => any, status = 200) {

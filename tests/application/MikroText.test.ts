@@ -57,6 +57,39 @@ describe("MikroText", () => {
     expect(longRoom.expiresAt).toBe(new Date(now + 24 * 60 * 60 * 1000).toISOString());
   });
 
+  test("rejects invalid constructor TTL options", () => {
+    expect(() => new MikroText({ defaultTtlMs: Number.NaN })).toThrow(MikroTextError);
+    expect(() => new MikroText({ defaultTtlMs: -1 })).toThrow(MikroTextError);
+    expect(() => new MikroText({ maxTtlMs: Number.POSITIVE_INFINITY })).toThrow(MikroTextError);
+    expect(() => new MikroText({ maxTtlMs: 0 })).toThrow(MikroTextError);
+  });
+
+  test("clamps the default TTL to the configured maximum TTL", () => {
+    const now = Date.parse("2026-06-12T10:00:00.000Z");
+    const text = new MikroText({ now: () => now, defaultTtlMs: 10 * 60_000, maxTtlMs: 5 * 60_000 });
+
+    const room = text.createRoom({ signingPublicKey });
+
+    expect(room.expiresAt).toBe(new Date(now + 5 * 60_000).toISOString());
+  });
+
+  test("rejects an unknown invite token", () => {
+    const text = new MikroText();
+    const room = text.createRoom({
+      participantName: "Grey Moose 53",
+      signingPublicKey,
+    });
+    text.createInvite(room.roomId, room.sessionToken, inviteToken);
+
+    expect(() =>
+      text.joinRoom(room.roomId, {
+        participantName: "Blue Pine 19",
+        inviteToken: "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        signingPublicKey: secondSigningPublicKey,
+      }),
+    ).toThrow(MikroTextError);
+  });
+
   test("rejects non-finite TTL values", () => {
     const text = new MikroText();
 

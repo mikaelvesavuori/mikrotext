@@ -28,6 +28,27 @@ describe("AppServer", () => {
     expect(await response.text()).toBe("OK");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("strict-transport-security")).toBe(
+      "max-age=63072000; includeSubDomains",
+    );
+    expect(response.headers.get("content-security-policy")).toContain("default-src 'none'");
+  });
+
+  test("rejects requests without a bearer token with 401", async () => {
+    const { baseUrl } = await startTestServer();
+    const room = await postJson(`${baseUrl}/rooms`, {
+      participantName: "Grey Moose 53",
+      signingPublicKey,
+    });
+
+    const response = await fetch(`${baseUrl}/rooms/${room.roomId}/state`);
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({
+      error: "Missing bearer token",
+      code: "UNAUTHORIZED",
+    });
   });
 
   test("relays v3 encrypted envelopes through HTTP", async () => {

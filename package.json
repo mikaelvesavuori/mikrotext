@@ -1,7 +1,7 @@
 {
   "name": "mikrotext",
   "description": "Short-lived encrypted text rooms with no accounts and no server-readable messages.",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "Mikael Vesavuori",
   "license": "MIT",
   "keywords": [
@@ -64,24 +64,21 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
     "@types/node": "25",
-    "@vitest/coverage-v8": "4",
-    "concurrently": "latest",
-    "esbuild": "latest",
+    "@vitest/coverage-v8": "^4.1.12",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
     "html-minifier-terser": "7",
     "http-server": "14",
     "husky": "9.1.7",
     "lightningcss": "1",
     "tsx": "4",
     "typescript": "6",
-    "vitest": "4"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "mikroserve": "1"
   },
   "engines": {
     "node": ">=24.0.0"
-  },
-  "workspaces": [
-    "docs"
-  ]
+  }
 }

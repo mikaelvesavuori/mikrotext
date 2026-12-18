@@ -326,7 +326,7 @@ async function syncRoom(room, quiet = true) {
   } catch (error) {
     if (!quiet) showToast(error.message, "error");
 
-    if (/Room not found|Room expired|Unauthorized/.test(error.message)) {
+    if (isRoomGoneError(error)) {
       removeRoom(room.roomId);
     }
   }
@@ -519,6 +519,10 @@ async function copySafetyDetails() {
 
   await copyText(details);
   showToast("Safety code copied");
+}
+
+function isRoomGoneError(error) {
+  return ["ROOM_NOT_FOUND", "ROOM_EXPIRED", "UNAUTHORIZED"].includes(error?.code);
 }
 
 function findParticipant(room, participantId) {

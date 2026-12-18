@@ -18,7 +18,10 @@ export async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     const message = typeof data === "object" && data?.error ? data.error : response.statusText;
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = typeof data === "object" && data?.code ? data.code : "UNKNOWN_ERROR";
+    throw error;
   }
 
   return data;

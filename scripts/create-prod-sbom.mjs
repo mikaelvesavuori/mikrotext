@@ -70,7 +70,6 @@ for (const packageKey of [...keep].sort()) {
 }
 
 delete productionPackages[""].devDependencies;
-delete productionPackages[""].workspaces;
 
 const productionLock = {
   ...lock,

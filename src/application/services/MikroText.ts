@@ -35,6 +35,14 @@ import { clamp } from "../../shared/math.js";
 import { constantTimeEqual, createId, createSecret, hashSecret } from "../../shared/secrets.js";
 import { toIso } from "../../shared/time.js";
 
+function resolveTtlOption(value: number | undefined, fallback: number, label: string) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0)
+    throw new MikroTextError(`${label} must be a positive finite number`);
+
+  return Math.trunc(value);
+}
+
 /**
  * @description Application service for the in-memory encrypted-room relay.
  */
@@ -45,8 +53,16 @@ export class MikroText {
   private readonly now: () => number;
 
   constructor(options: MikroTextOptions = {}) {
-    this.defaultTtlMs = options.defaultTtlMs || DEFAULT_TTL_MS;
-    this.maxTtlMs = options.maxTtlMs || MAX_TTL_MS;
+    this.maxTtlMs = clamp(
+      resolveTtlOption(options.maxTtlMs, MAX_TTL_MS, "maxTtlMs"),
+      MIN_TTL_MS,
+      MAX_TTL_MS,
+    );
+    this.defaultTtlMs = clamp(
+      resolveTtlOption(options.defaultTtlMs, DEFAULT_TTL_MS, "defaultTtlMs"),
+      MIN_TTL_MS,
+      this.maxTtlMs,
+    );
     this.now = options.now || Date.now;
   }
 
