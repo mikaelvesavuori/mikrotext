@@ -67,7 +67,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "concurrently": "^10.1.0",
     "esbuild": "^0.28.2",
-    "html-minifier-terser": "7",
+    "html-minifier-terser": "8",
     "http-server": "14",
     "husky": "9.1.7",
     "lightningcss": "1",
